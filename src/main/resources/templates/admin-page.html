@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #1976d2;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      color: white;
+      position: relative;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      height: 50px;
+      width: auto;
+    }
+
+    .title-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .logout-form button {
+      background-color: #ef5350;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .logout-form button:hover {
+      background-color: #c62828;
+    }
+
+    .container {
+      max-width: 100%;
+      margin: 20px auto;
+      padding: 10px 20px;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #0d47a1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background-color: white;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    th {
+      background-color: #2196f3;
+      color: white;
+      font-weight: bold;
+      padding: 10px 12px;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #ddd;
+      vertical-align: middle;
+      color: #333;
+    }
+
+    tr:hover {
+      background-color: #e3f2fd;
+    }
+
+    img.ticket-image {
+      max-width: 150px;
+      max-height: 120px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      margin: auto;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    select {
+      font-size: 13px;
+      padding: 5px;
+      margin-right: 4px;
+    }
+
+    .submit-btn {
+      font-size: 13px;
+      padding: 5px 10px;
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background-color: #2e7d32;
+    }
+
+    .status-label {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .status-pending {
+      background-color: #fff59d;
+      color: #f57f17;
+    }
+
+    .status-inprogress {
+      background-color: #81d4fa;
+      color: #0277bd;
+    }
+
+    .status-resolved {
+      background-color: #a5d6a7;
+      color: #2e7d32;
+    }
+
+    @media (max-width: 768px) {
+      th, td {
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+
+      .submit-btn,
+      select {
+        font-size: 11px;
+      }
+
+      img.ticket-image {
+        max-width: 100px;
+        max-height: 80px;
+      }
+
+      .title-center {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+   
+  </div>
+  <div class="title-center">ABC College - Maintenance Portal</div>
+  <form th:action="@{/logout}" method="post" class="logout-form">
+    <button type="submit">Logout</button>
+  </form>
+</header>
+
+<div class="container">
+  <h2>Admin Ticket Dashboard</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Email</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>Image</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="ticket : ${tickets}">
+        <td th:text="${ticket.id}"></td>
+        <td th:text="${ticket.user.email}"></td>
+        <td th:text="${ticket.type}"></td>
+        <td th:text="${ticket.description}"></td>
+        <td>
+          <div style="text-align: center;">
+            <a th:if="${ticket.imagePath != null}" th:href="@{${ticket.imagePath}}" target="_blank">
+              <img th:src="@{${ticket.imagePath}}" class="ticket-image" alt="Ticket Image" />
+            </a>
+            <span th:if="${ticket.imagePath == null}" style="color: #999; font-style: italic;">No image</span>
+          </div>
+        </td>
+        <td>
+          <form th:action="@{/updateStatus}" method="post" style="display: flex; align-items: center;">
+            <input type="hidden" name="id" th:value="${ticket.id}" />
+            <select name="status">
+              <option disabled selected th:text="${ticket.status}"></option>
+              <option value="Pending">Pending</option>
+              <option value="InProgress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <button type="submit" class="submit-btn">Update</button>
+          </form>
+          <div th:switch="${ticket.status}">
+            <span th:case="'Pending'" class="status-label status-pending">Pending</span>
+            <span th:case="'InProgress'" class="status-label status-inprogress">In Progress</span>
+            <span th:case="'Resolved'" class="status-label status-resolved">Resolved</span>
+          </div>
+        </td>
+        <td th:text="${#temporals.format(ticket.createdAt, 'yy-MM-dd HH:mm')}"></td>
+        <td th:text="${#temporals.format(ticket.updatedAt, 'yy-MM-dd HH:mm')}"></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>
